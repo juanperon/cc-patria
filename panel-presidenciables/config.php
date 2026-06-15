@@ -22,7 +22,7 @@ define('SIWOL_HTTP_TIMEOUT', 25);
 // ---------- Capa de inteligencia (API de Claude / Anthropic) ----------
 // Si la key está vacía, el updater saltea los insights y el panel oculta la sección.
 // SEGURIDAD: no subas este archivo a repos públicos. Si la key se filtra, rotala en console.anthropic.com.
-define('SIWOL_ANTHROPIC_KEY', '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');
+define('SIWOL_ANTHROPIC_KEY', 'YOUR_ANTHROPIC_KEY_HERE');
 define('SIWOL_ANTHROPIC_MODEL', 'claude-haiku-4-5');
 define('SIWOL_ANTHROPIC_MAX_TOKENS', 1600);
 // Cuántas figuras del top reciben análisis de tema dominante (cada una suma una llamada GDELT de ~6s)
