@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kicillof vs Milei · Comparador de Inteligencia Política</title>
+<style>
+  :root{
+    --bg:#000814;--bg2:#001022;--card:#06121f;--line:rgba(255,255,255,.08);
+    --txt:#E8EEF5;--mut:#7A8AA0;--cyan:#00E5FF;--green:#7BF542;
+    --red:#FF5C6C;--amber:#FFB23E;--milei:#A78BFA;--kici:#00E5FF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 700px at 70% -10%,#011a33 0,var(--bg) 55%);
+    color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.5;padding:26px 16px 70px;min-height:100vh}
+  .wrap{max-width:1080px;margin:0 auto}
+  .kick{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);font-weight:600;margin-bottom:8px}
+  h1{font-size:clamp(26px,5vw,46px);line-height:1.06;font-weight:800;letter-spacing:-.02em}
+  h1 .vs{color:var(--mut);font-weight:600}
+  h1 .k{color:var(--kici)} h1 .m{color:var(--milei)}
+  .topmeta{color:var(--mut);font-size:13px;margin-top:12px}
+  .topmeta b{color:var(--green)}
+  section{margin-top:30px}
+  .lbl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:20px}
+  .grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:760px){.g2,.g3,.g4{grid-template-columns:1fr}}
+  /* head-to-head scorecards */
+  .h2h{display:grid;grid-template-columns:1fr 60px 1fr;gap:0;align-items:stretch}
+  @media(max-width:620px){.h2h{grid-template-columns:1fr 40px 1fr}}
+  .person{padding:20px;border:1px solid var(--line);border-radius:16px}
+  .person.kici{border-color:rgba(0,229,255,.35);box-shadow:0 0 30px rgba(0,229,255,.07) inset}
+  .person.milei{border-color:rgba(167,139,250,.35);box-shadow:0 0 30px rgba(167,139,250,.07) inset}
+  .person .nm{font-size:18px;font-weight:800}
+  .person .role{font-size:12px;color:var(--mut);margin-bottom:14px}
+  .person.kici .nm{color:var(--kici)} .person.milei .nm{color:var(--milei)}
+  .metric{margin:12px 0}
+  .metric .top{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:5px}
+  .metric .v{font-weight:800;font-size:15px;color:var(--txt)}
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:99px;width:0;transition:width 1.1s cubic-bezier(.22,1,.36,1)}
+  .vsmid{display:flex;align-items:center;justify-content:center;color:var(--mut);font-weight:800;font-size:13px}
+  /* tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{cursor:pointer;font-size:13px;font-weight:600;padding:8px 16px;border-radius:99px;border:1px solid var(--line);color:var(--mut);background:transparent;transition:.18s}
+  .tab:hover{color:var(--txt);border-color:rgba(0,229,255,.4)}
+  .tab.on{background:rgba(0,229,255,.12);color:var(--cyan);border-color:rgba(0,229,255,.5)}
+  .pane{display:none;animation:fade .35s ease} .pane.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .cmprow{margin-bottom:18px}
+  .cmprow .ax{font-size:13px;color:var(--txt);font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between}
+  .cmprow .ax small{color:var(--mut);font-weight:400}
+  .one{display:flex;align-items:center;gap:10px;margin:7px 0;cursor:default;padding:4px 6px;border-radius:8px;transition:.15s}
+  .one:hover{background:rgba(255,255,255,.03)}
+  .one .nm{width:90px;font-size:13px}
+  .one.kici .nm{color:var(--kici)} .one.milei .nm{color:var(--milei)}
+  .one .bar{flex:1} .one .vv{width:40px;text-align:right;font-weight:800;font-size:14px}
+  .win-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:rgba(123,245,66,.16);color:var(--green);margin-left:6px}
+  /* país panel */
+  .stat{padding:18px}
+  .stat .k{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+  .stat .n{font-size:34px;font-weight:800;margin:6px 0 2px;letter-spacing:-.02em}
+  .stat .n.bad{color:var(--red)}.stat .n.warn{color:var(--amber)}.stat .n.cyan{color:var(--cyan)}
+  .stat .d{font-size:12px;color:var(--mut)}
+  .ballot{display:flex;height:42px;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-top:6px}
+  .ballot > i{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;transition:width 1s ease}
+  .ballot .k{background:var(--kici);color:#001}.ballot .m{background:var(--milei);color:#100}.ballot .u{background:#33414f;color:var(--txt)}
+  .scen{display:flex;justify-content:space-between;font-size:13px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .scen:last-child{border:0}.scen span:first-child{color:var(--mut)}
+  .scen .res{font-weight:700}
+  .exec h3{font-size:13px;color:var(--cyan);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+  .exec p{font-size:15px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px}
+  .pill.medium{background:rgba(255,178,62,.16);color:var(--amber)}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--mut);font-size:12px}
+  footer .meth{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;line-height:1.6}
+  footer a{color:var(--cyan);text-decoration:none}
+  .brand{font-weight:800}.brand .g{color:var(--green)}
+  .legend{display:flex;gap:18px;font-size:12px;color:var(--mut);margin-top:8px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kick">Informe SIWOL · Junio 2026 · Comparador nacional</div>
+  <h1><span class="k">Kicillof</span> <span class="vs">vs</span> <span class="m">Milei</span></h1>
+  <div class="topmeta">Índice de señal digital + panel país · Período: junio 2026 · <b>Modo Comparador interactivo</b></div>
+  <div class="legend"><span><i style="background:var(--kici)"></i>Kicillof</span><span><i style="background:var(--milei)"></i>Milei</span></div>
+
+  <!-- HEAD TO HEAD -->
+  <section>
+    <div class="lbl">Cara a cara · Índices de señal digital</div>
+    <div class="h2h">
+      <div class="person kici" id="p-kici"></div>
+      <div class="vsmid">VS</div>
+      <div class="person milei" id="p-milei"></div>
+    </div>
+  </section>
+
+  <!-- COMPARADOR POR DIMENSIÓN (tabs) -->
+  <section>
+    <div class="lbl">Comparación por dimensión</div>
+    <div class="tabs" id="tabs"></div>
+    <div class="card" id="panes"></div>
+  </section>
+
+  <!-- PANEL PAÍS -->
+  <section>
+    <div class="lbl">Panel país · Argentina · Indicadores nacionales</div>
+    <div class="grid g4" id="country"></div>
+  </section>
+
+  <section class="grid g2">
+    <div class="card">
+      <div class="lbl" style="border:0;margin-bottom:10px">Escenario balotaje 2027 (promedio de encuestas, dato de terceros)</div>
+      <div class="ballot" id="ballot"></div>
+      <div class="legend" style="margin-top:10px"><span><i style="background:var(--kici)"></i>Kicillof</span><span><i style="background:var(--milei)"></i>Milei</span><span><i style="background:#33414f"></i>Indecisos</span></div>
+      <div style="margin-top:14px" id="scenarios"></div>
+    </div>
+    <div class="card exec">
+      <h3>Lectura cruzada</h3>
+      <p id="lectura"></p>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap" id="winners"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="meth" id="meth"></div>
+    <div id="fuentes"></div>
+    <div style="margin-top:14px">Informe realizado por <a href="https://www.linkedin.com/in/juanperon/" target="_blank" rel="noopener" style="color:var(--green);text-decoration:none;font-weight:700">Juan Domingo Perón</a> · <a href="https://siwol.com.ar" target="_blank" rel="noopener" class="brand" style="color:inherit;text-decoration:none">siwol.com.ar</a> · Junio 2026</div>
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  people:{
+    kici:{name:"Axel Kicillof",role:"Gobernador · Prov. Buenos Aires",
+      scores:{senal:80,sentimiento:58,tendencia:5.2},
+      caps:{senal:"Armado federal, salidas al interior",sentimiento:"Mayor imagen positiva de la oposición",tendencia:"En consolidación"}},
+    milei:{name:"Javier Milei",role:"Presidente de la Nación",
+      scores:{senal:88,sentimiento:32,tendencia:-7.8},
+      caps:{senal:"Dominante mediático nacional",sentimiento:"Desaprobación ~58%, negativa 53,7%",tendencia:"Imagen en caída, peor momento"}}
+  },
+  axes:[
+    {key:"senal",label:"Señal digital",hint:"Volumen y alcance de cobertura"},
+    {key:"sentimiento",label:"Sentimiento",hint:"Clima emocional de la conversación"},
+    {key:"gestion",label:"Percepción de gestión",hint:"Aprobación de la gestión (señal)",vals:{kici:48,milei:39}},
+    {key:"liderazgo",label:"Liderazgo de espacio",hint:"Conducción del propio frente",vals:{kici:62,milei:84}},
+    {key:"competitividad",label:"Competitividad electoral",hint:"Capacidad de ganar votos hoy",vals:{kici:64,milei:72}}
+  ],
+  country:[
+    {k:"Inflación acumulada 2026",n:"9,4%",cls:"warn",d:"IPC ene-mar · proyección REM 29,1% anual"},
+    {k:"Desempleo",n:"7,5%",cls:"warn",d:"4º trim 2025 · reconversión a monotributo"},
+    {k:"Salario real",n:"−0,4%",cls:"bad",d:"Salarios 2,5% vs IPC 2,9% (enero)"},
+    {k:"Desaprobación Milei",n:"58,1%",cls:"bad",d:"Récord de la gestión · mayo 2026"}
+  ],
+  ballot:{kici:38,milei:40,indef:22},
+  scenarios:[
+    {f:"Delfos (may)",r:"Kicillof +12 (balotaje)"},
+    {f:"Reale Dalla Torre",r:"Milei 36 / Kicillof 34,8"},
+    {f:"Opinaia",r:"Milei 43 / Kicillof 30"},
+    {f:"Isasi/Burdman",r:"Milei 54 / Kicillof 35"}
+  ],
+  lectura:"Milei conserva ventaja en señal digital y competitividad electoral, pero su sentimiento y aprobación están en el peor nivel de la gestión, arrastrados por inflación persistente, salario real en baja y corrupción como segunda preocupación. Kicillof crece como principal opositor con mejor clima de conversación, aunque depende de ordenar la interna peronista. El balotaje da empate técnico: las consultoras se contradicen, señal de elección abierta.",
+  winners:[
+    {eje:"Señal digital",g:"Milei"},{eje:"Sentimiento",g:"Kicillof"},
+    {eje:"Percepción de gestión",g:"Kicillof"},{eje:"Liderazgo de espacio",g:"Milei"},
+    {eje:"Competitividad",g:"Milei"},{eje:"Tendencia",g:"Kicillof"}
+  ],
+  meth:"Los índices de señal digital (Señal, Sentimiento, Tendencia, Percepción de gestión, Liderazgo, Competitividad) son estimaciones derivadas de menciones públicas, cobertura de medios y conversación rastreable en la web durante junio 2026. NO constituyen una encuesta con muestra representativa. Los datos del Panel País (inflación, desempleo, salario) provienen de INDEC/BCRA y prensa; el escenario de balotaje es un promedio de encuestas de terceros citadas, no una medición propia.",
+  fuentes:[
+    {t:"Perfil · Imagen de Milei en peor momento",u:"https://www.perfil.com/noticias/politica/encuesta-la-imagen-de-milei-cayo-10-puntos-y-la-desaprobacion-de-su-gestion-alcanzo-el-nivel-mas-alto-desde-que-asumio.phtml"},
+    {t:"Perfil · Desaprobación 58,3% · Kicillof se consolida",u:"https://www.perfil.com/noticias/politica/encuesta-la-desaprobacion-de-milei-llega-al-583-y-se-consolidan-las-figuras-de-myriam-bregman-y-axel-kicillof.phtml"},
+    {t:"El Destape · Balotaje Kicillof vs Milei",u:"https://www.eldestapeweb.com/politica/nueva-encuesta-miran-todos-quien-gana-hoy-balotaje-kicillof-milei-2026529121324"},
+    {t:"El Economista · Encuesta 2027",u:"https://eleconomista.com.ar/politica/nueva-encuesta-2027-milei-sigue-arriba-pero-kicillof-acerca-aparece-una-sorpresa-podio-n95326"},
+    {t:"iProfesional · Inflación 2026 mes a mes",u:"https://www.iprofesional.com/economia/445026-inflacion-2026-en-argentina-la-evolucion-mes-a-mes"},
+    {t:"El Ágora · INDEC salarios vs inflación",u:"https://elagora.digital/argentina/indec-salarios-inflacion-enero-2026-milei-redes/"}
+  ]
+};
+
+const $=s=>document.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const band=v=>v>=80?'#7BF542':v>=60?'#00E5FF':v>=40?'#FFB23E':'#FF5C6C';
+const colorOf=who=>who==='kici'?'#00E5FF':'#A78BFA';
+
+function personCard(who){
+  const p=DATA.people[who];const box=$('#p-'+who);
+  box.appendChild(el('div','nm',p.name));
+  box.appendChild(el('div','role',p.role));
+  [['senal','Señal digital'],['sentimiento','Sentimiento'],['tendencia','Tendencia']].forEach(([k,lab])=>{
+    const m=el('div','metric');
+    const val=p.scores[k];
+    const disp=k==='tendencia'?((val>0?'+':'')+val):val;
+    m.appendChild(el('div','top','<span>'+lab+'</span><span class="v">'+disp+'</span>'));
+    if(k!=='tendencia'){
+      const b=el('div','bar');const i=el('i');b.appendChild(i);m.appendChild(b);
+      setTimeout(()=>{i.style.width=val+'%';i.style.background=band(val);},120);
+    }
+    m.appendChild(el('div','top','<small style="color:var(--mut)">'+p.caps[k]+'</small>'));
+    box.appendChild(m);
+  });
+}
+personCard('kici');personCard('milei');
+
+// tabs
+const tabsBox=$('#tabs'),panes=$('#panes');
+DATA.axes.forEach((ax,idx)=>{
+  const t=el('button','tab'+(idx===0?' on':''),ax.label);t.dataset.i=idx;tabsBox.appendChild(t);
+  const pane=el('div','pane'+(idx===0?' on':''));pane.dataset.i=idx;
+  const k=ax.vals?ax.vals.kici:DATA.people.kici.scores[ax.key];
+  const m=ax.vals?ax.vals.milei:DATA.people.milei.scores[ax.key];
+  const winK=k>=m;
+  const row=el('div','cmprow');
+  row.appendChild(el('div','ax','<span>'+ax.label+'</span><small>'+ax.hint+'</small>'));
+  ['kici','milei'].forEach(who=>{
+    const v=who==='kici'?k:m;const isWin=(who==='kici')===winK;
+    const one=el('div','one '+who);
+    one.appendChild(el('div','nm',DATA.people[who].name.split(' ')[1]+(isWin?'<span class="win-badge">+</span>':'')));
+    const b=el('div','bar');const i=el('i');b.appendChild(i);one.appendChild(b);
+    one.appendChild(el('div','vv',(ax.key==='tendencia'&&v>0?'+':'')+v));
+    row.appendChild(one);
+    setTimeout(()=>{i.style.width=Math.max(2,v)+'%';i.style.background=colorOf(who);},150);
+  });
+  pane.appendChild(row);
+  panes.appendChild(pane);
+});
+tabsBox.addEventListener('click',e=>{
+  const t=e.target.closest('.tab');if(!t)return;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  const pane=document.querySelector('.pane[data-i="'+t.dataset.i+'"]');
+  pane.classList.add('on');
+  pane.querySelectorAll('.bar > i').forEach(i=>{const w=i.style.width;i.style.width='0';requestAnimationFrame(()=>setTimeout(()=>i.style.width=w,30));});
+});
+
+// country
+DATA.country.forEach(c=>{
+  const card=el('div','card stat');
+  card.appendChild(el('div','k',c.k));
+  card.appendChild(el('div','n '+c.cls,c.n));
+  card.appendChild(el('div','d',c.d));
+  $('#country').appendChild(card);
+});
+
+// ballot
+const bl=$('#ballot');
+[['k',DATA.ballot.kici,'K'],['m',DATA.ballot.milei,'M'],['u',DATA.ballot.indef,'Ind']].forEach(([cls,v,lab])=>{
+  const i=el('i',cls,lab+' '+v+'%');i.style.width='0';bl.appendChild(i);
+  setTimeout(()=>i.style.width=v+'%',200);
+});
+DATA.scenarios.forEach(s=>{const r=el('div','scen');r.appendChild(el('span',null,s.f));r.appendChild(el('span','res',s.r));$('#scenarios').appendChild(r);});
+
+$('#lectura').textContent=DATA.lectura;
+DATA.winners.forEach(w=>{
+  const wb=el('div',null,'<span style="font-size:12px;color:var(--mut)">'+w.eje+'</span><br><b style="color:'+(w.g==='Kicillof'?'var(--kici)':'var(--milei)')+'">'+w.g+'</b>');
+  wb.style.cssText='background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px';
+  $('#winners').appendChild(wb);
+});
+$('#meth').innerHTML=DATA.meth;
+$('#fuentes').innerHTML='<b style="color:#7A8AA0">Fuentes:</b> '+DATA.fuentes.map(f=>'<a href="'+f.u+'" target="_blank" rel="noopener">'+f.t+'</a>').join(' · ');
+</script>
+</body>
+</html>

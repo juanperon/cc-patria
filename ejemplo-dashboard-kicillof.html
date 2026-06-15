@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Axel Kicillof · Inteligencia Política</title>
+<style>
+  :root{
+    --bg:#000814; --bg2:#001022; --card:#06121f; --line:rgba(255,255,255,.08);
+    --txt:#E8EEF5; --mut:#7A8AA0; --cyan:#00E5FF; --green:#7BF542;
+    --red:#FF5C6C; --amber:#FFB23E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 70% -10%,#011a33 0,var(--bg) 55%);
+    color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.5;padding:28px 18px 60px;min-height:100vh}
+  .wrap{max-width:1080px;margin:0 auto}
+  .kick{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);
+    font-weight:600;margin-bottom:8px}
+  h1{font-size:clamp(26px,5vw,44px);line-height:1.08;font-weight:800;letter-spacing:-.02em}
+  h1 .sub{display:block;color:var(--mut);font-weight:500;font-size:.5em;margin-top:10px;letter-spacing:0}
+  .topmeta{color:var(--mut);font-size:13px;margin-top:14px}
+  .topmeta b{color:var(--green)}
+  section{margin-top:34px}
+  .lbl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);
+    font-weight:600;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .grid{display:grid;gap:14px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:720px){.g3,.g2{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);
+    border-radius:16px;padding:20px}
+  .score .name{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em}
+  .score .num{font-size:46px;font-weight:800;line-height:1;margin:8px 0 4px;letter-spacing:-.02em}
+  .score .num.cyan{color:var(--cyan)} .score .num.green{color:var(--green)}
+  .score .num.up{color:var(--green)} .score .num.down{color:var(--red)} .score .num.flat{color:var(--mut)}
+  .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:10px}
+  .bar > i{display:block;height:100%;border-radius:99px}
+  .score .cap{font-size:12px;color:var(--mut);margin-top:10px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;
+    letter-spacing:.04em}
+  .pill.low{background:rgba(123,245,66,.14);color:var(--green)}
+  .pill.medium{background:rgba(255,178,62,.16);color:var(--amber)}
+  .pill.high{background:rgba(255,92,108,.16);color:var(--red)}
+  .exec{display:grid;gap:14px;grid-template-columns:1.4fr 1fr}
+  @media(max-width:720px){.exec{grid-template-columns:1fr}}
+  .exec h3{font-size:13px;color:var(--cyan);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+  .exec p{font-size:15px;color:var(--txt)}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .kv:last-child{border-bottom:0}
+  .kv span:first-child{color:var(--mut)}
+  .kv span:last-child{font-weight:600;text-align:right}
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{font-size:13px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);
+    color:var(--cyan);padding:5px 12px;border-radius:99px}
+  ul.risk{list-style:none} ul.risk li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:10px}
+  ul.risk li:last-child{border-bottom:0}
+  ul.risk .dot{flex:none;width:8px;height:8px;border-radius:99px;margin-top:7px}
+  /* chart */
+  .chart{display:flex;align-items:flex-end;gap:10px;height:160px;padding-top:10px}
+  .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+  .chart .col .stk{flex:1;width:100%;display:flex;align-items:flex-end}
+  .chart .col i{display:block;width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--cyan),rgba(0,229,255,.25))}
+  .chart .col span{font-size:11px;color:var(--mut)}
+  /* comparador */
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+  td.win{color:var(--green);font-weight:700}
+  .cmpbars{display:flex;flex-direction:column;gap:16px;margin-top:6px}
+  .cmprow .ax{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+  .cmprow .pair{display:flex;flex-direction:column;gap:6px}
+  .cmprow .one{display:flex;align-items:center;gap:10px}
+  .cmprow .one .nm{width:110px;font-size:13px;color:var(--txt)}
+  .cmprow .one .bar{flex:1;margin:0}
+  .cmprow .one .vv{width:34px;text-align:right;font-weight:700;font-size:13px}
+  /* tema distribucion */
+  .dist{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+  .dist > i{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#001}
+  .dist .fav{background:var(--green)} .dist .con{background:var(--red);color:#fff} .dist .ind{background:#3a4a5e;color:var(--txt)}
+  .distleg{display:flex;gap:18px;margin-top:10px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+  .distleg b{color:var(--txt)}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--mut);font-size:12px}
+  footer .meth{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+  footer a{color:var(--cyan);text-decoration:none}
+  .brand{font-weight:800;letter-spacing:.04em}
+  .brand .g{color:var(--green)}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kick">Informe SIWOL · Junio 2026 · Figura</div>
+  <h1>Axel Kicillof<span class="sub">Gobernador · Provincia de Buenos Aires</span></h1>
+  <div class="topmeta">Índice de señal digital · Período: junio 2026 · <b>Modo Figura</b></div>
+
+  <!-- ============ MODO FIGURA ============ -->
+  <div id="mode-figura">
+    <section>
+      <div class="lbl">Índices de señal digital</div>
+      <div class="grid g3" id="scorecards"><!--SCORECARDS--></div>
+    </section>
+
+    <section>
+      <div class="lbl">Lectura ejecutiva</div>
+      <div class="exec">
+        <div class="card">
+          <h3>Resumen narrativo</h3>
+          <p id="exec-resumen"></p>
+        </div>
+        <div class="card">
+          <div class="kv"><span>Narrativa dominante</span><span id="exec-narr"></span></div>
+          <div class="kv"><span>Nivel de riesgo</span><span id="exec-riesgo"></span></div>
+          <div class="kv"><span>Tensión</span><span id="exec-tension"></span></div>
+          <div class="kv"><span>Acción sugerida</span><span id="exec-accion"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid g2">
+      <div class="card">
+        <div class="lbl" style="border:0;margin-bottom:8px">Temas dominantes</div>
+        <div class="tags" id="temas"></div>
+      </div>
+      <div class="card">
+        <div class="lbl" style="border:0;margin-bottom:8px">Riesgos reputacionales</div>
+        <ul class="risk" id="riesgos"></ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="lbl" style="border:0;margin-bottom:4px">Evolución de señal (últimos períodos)</div>
+      <div class="chart" id="chart"></div>
+    </section>
+  </div>
+
+  <!-- ============ MODO COMPARADOR ============ -->
+  <div id="mode-comparador" class="hidden">
+    <section class="card">
+      <div class="lbl" style="border:0;margin-bottom:8px">Tabla comparativa</div>
+      <table id="cmp-table"></table>
+    </section>
+    <section class="card">
+      <div class="lbl" style="border:0;margin-bottom:8px">Comparación por eje</div>
+      <div class="cmpbars" id="cmp-bars"></div>
+    </section>
+    <section class="exec">
+      <div class="card"><h3>Lectura cruzada</h3><p id="cmp-lectura"></p></div>
+      <div class="card" id="cmp-winners"></div>
+    </section>
+  </div>
+
+  <!-- ============ MODO TEMA ============ -->
+  <div id="mode-tema" class="hidden">
+    <section>
+      <div class="lbl">Distribución estimada de postura (señal digital)</div>
+      <div class="card">
+        <div class="dist" id="tema-dist"></div>
+        <div class="distleg" id="tema-leg"></div>
+      </div>
+    </section>
+    <section class="grid g3" id="tema-scores"></section>
+    <section class="exec">
+      <div class="card"><h3>Resumen narrativo</h3><p id="tema-resumen"></p></div>
+      <div class="card">
+        <div class="kv"><span>Temperatura del tema</span><span id="tema-temp"></span></div>
+        <div class="kv"><span>Polarización</span><span id="tema-pol"></span></div>
+        <div class="kv"><span>Acción sugerida</span><span id="tema-accion"></span></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="lbl" style="border:0;margin-bottom:8px">Segmentos y temas asociados</div>
+      <div class="tags" id="tema-tags"></div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="meth" id="meth"></div>
+    <div id="fuentes"></div>
+    <div style="margin-top:14px">Informe realizado por <a href="https://www.linkedin.com/in/juanperon/" target="_blank" rel="noopener" style="color:var(--green);text-decoration:none;font-weight:700">Juan Domingo Perón</a> · <a href="https://siwol.com.ar" target="_blank" rel="noopener" class="brand" style="color:inherit;text-decoration:none">siwol.com.ar</a> · <span id="foot-fecha"></span></div>
+  </footer>
+</div>
+
+<script>
+/* ====== BLOQUE DE DATOS — reemplazar al generar ====== */
+const DATA = {"mode": "figura", "fecha": "Junio 2026", "metodologia": "Los indicadores de este panel son un Índice de Señal Digital: estimaciones derivadas de menciones públicas, cobertura de medios y conversación rastreable en la web durante junio 2026. No constituyen una encuesta de opinión con muestra representativa ni miden intención de voto. Las encuestas citadas son mediciones de terceros referenciadas como contexto externo.", "scores": [{"name": "Señal digital", "value": 84, "kind": "index", "accent": "cyan", "caption": "Cobertura alta y sostenida: armado federal, paritarias, apertura de sesiones."}, {"name": "Sentimiento", "value": 58, "kind": "index", "accent": "green", "caption": "Mixto positivo. Lidera imagen opositora pero con negativa cercana y fuego cruzado."}, {"name": "Tendencia", "value": 5.2, "kind": "trend", "caption": "En consolidación. Se mueve como candidato nacional."}], "exec": {"resumen": "Kicillof refuerza su proyecto federal con salidas al interior (Corrientes, próximo Mendoza) y se posiciona como el dirigente opositor con mayor imagen positiva. La narrativa de gestión bonaerense convive con la disputa interna del peronismo y los ataques del oficialismo nacional.", "narrativa": "Construcción de candidatura nacional", "riesgo": "MEDIUM", "tension": "Interna peronista (La Cámpora) + ataques del Gobierno", "accion": "Capitalizar contraste de gestión vs. ajuste nacional"}, "temas": ["Armado federal", "Paritarias estatales", "Apertura de sesiones", "Contraste con Milei", "Interna peronista", "Proyección 2027"], "riesgos": [{"nivel": "medium", "texto": "Disputa interna con La Cámpora puede fragmentar el frente."}, {"nivel": "medium", "texto": "Ataques sostenidos del Gobierno nacional buscan instalar agenda negativa."}, {"nivel": "low", "texto": "Dependencia de la performance económica de la Provincia para sostener relato."}], "serie": [{"label": "Feb", "v": 62}, {"label": "Mar", "v": 78}, {"label": "Abr", "v": 70}, {"label": "May", "v": 74}, {"label": "Jun", "v": 84}], "fuentes": [{"titulo": "Infobae · Proyecto federal", "url": "https://www.infobae.com/politica/2026/06/02/axel-kicillof-refuerza-su-proyecto-federal-viajara-a-corrientes-y-prepara-el-terreno-en-mendoza/"}, {"titulo": "Infobae · Perfil electoral en el interior", "url": "https://www.infobae.com/politica/2026/06/04/kicillof-esquiva-los-ataques-del-gobierno-y-la-campora-y-le-da-fuerza-a-su-perfil-electoral-en-el-interior/"}, {"titulo": "La Nación · Kicillof con Valdés en Corrientes", "url": "https://www.lanacion.com.ar/politica/kicillof-salio-de-la-provincia-y-se-mostro-con-valdes-en-corrientes-estamos-trabajando-para-que-nid03062026/"}, {"titulo": "Letra P · Mayor imagen positiva de la oposición", "url": "https://www.letrap.com.ar/politica/encuesta-axel-kicillof-es-el-dirigente-la-oposicion-mayor-imagen-positiva-n5421279"}, {"titulo": "Perfil · Desaprobación de Milei 58,3%", "url": "https://www.perfil.com/noticias/politica/encuesta-la-desaprobacion-de-milei-llega-al-583-y-se-consolidan-las-figuras-de-myriam-bregman-y-axel-kicillof.phtml"}]};
+/* ===================================================== */
+
+const $ = s => document.querySelector(s);
+const el = (t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const band = (v)=> v>=80?'#7BF542':v>=60?'#00E5FF':v>=40?'#FFB23E':'#FF5C6C';
+
+function scoreCard(s){
+  const c = el('div','card score');
+  c.appendChild(el('div','name',s.name));
+  let cls = s.kind==='trend' ? (s.value>0?'up':s.value<0?'down':'flat') : (s.accent||'cyan');
+  const disp = s.kind==='trend' ? (s.value>0?'+':'')+s.value : s.value;
+  c.appendChild(el('div','num '+cls, disp));
+  if(s.kind!=='trend'){
+    const b=el('div','bar'); const i=el('i'); i.style.width=Math.max(2,s.value)+'%'; i.style.background=band(s.value); b.appendChild(i); c.appendChild(b);
+  }
+  c.appendChild(el('div','cap',s.caption||''));
+  return c;
+}
+
+function renderFigura(d){
+  const sc=$('#scorecards');
+  d.scores.forEach(s=>sc.appendChild(scoreCard(s)));
+  $('#exec-resumen').textContent=d.exec.resumen;
+  $('#exec-narr').textContent=d.exec.narrativa;
+  $('#exec-riesgo').innerHTML='<span class="pill '+d.exec.riesgo.toLowerCase()+'">'+d.exec.riesgo+'</span>';
+  $('#exec-tension').textContent=d.exec.tension;
+  $('#exec-accion').textContent=d.exec.accion;
+  (d.temas||[]).forEach(t=>$('#temas').appendChild(el('span','tag',t)));
+  (d.riesgos||[]).forEach(r=>{const li=el('li');const dot=el('span','dot');dot.style.background= r.nivel==='high'?'#FF5C6C':r.nivel==='medium'?'#FFB23E':'#7BF542';li.appendChild(dot);li.appendChild(el('span',null,r.texto));$('#riesgos').appendChild(li);});
+  const ch=$('#chart'); const max=Math.max(...d.serie.map(p=>p.v));
+  d.serie.forEach(p=>{const col=el('div','col');const stk=el('div','stk');const i=el('i');i.style.height=(p.v/max*100)+'%';stk.appendChild(i);col.appendChild(stk);col.appendChild(el('span',null,p.label));ch.appendChild(col);});
+}
+
+function renderComparador(d){
+  $('#mode-figura').classList.add('hidden');
+  $('#mode-comparador').classList.remove('hidden');
+  const axes=d.axes, people=d.people;
+  const tb=$('#cmp-table');
+  let head='<tr><th>Indicador</th>'+people.map(p=>'<th>'+p.name+'</th>').join('')+'</tr>';
+  let rows=axes.map(ax=>{
+    const vals=people.map(p=>p.values[ax.key]);
+    const best=ax.key==='trend'?Math.max(...vals):Math.max(...vals);
+    return '<tr><td>'+ax.label+'</td>'+vals.map(v=>'<td class="'+(v===best?'win':'')+'">'+(ax.key==='trend'&&v>0?'+':'')+v+'</td>').join('')+'</tr>';
+  }).join('');
+  tb.innerHTML=head+rows;
+  const cb=$('#cmp-bars');
+  axes.filter(a=>a.key!=='trend').forEach(ax=>{
+    const row=el('div','cmprow'); row.appendChild(el('div','ax',ax.label));
+    const pair=el('div','pair');
+    people.forEach(p=>{const v=p.values[ax.key];const one=el('div','one');one.appendChild(el('div','nm',p.name));const b=el('div','bar');const i=el('i');i.style.width=v+'%';i.style.background=band(v);b.appendChild(i);one.appendChild(b);one.appendChild(el('div','vv',v));pair.appendChild(one);});
+    row.appendChild(pair); cb.appendChild(row);
+  });
+  $('#cmp-lectura').textContent=d.lectura;
+  const w=$('#cmp-winners');
+  d.winners.forEach(x=>{const kv=el('div','kv');kv.appendChild(el('span',null,x.eje));kv.appendChild(el('span',null,x.ganador));w.appendChild(kv);});
+}
+
+function renderTema(d){
+  $('#mode-figura').classList.add('hidden');
+  $('#mode-tema').classList.remove('hidden');
+  const dist=$('#tema-dist');
+  const f=d.dist.favor,c=d.dist.contra,i=d.dist.indif;
+  const seg=(cls,v,lab)=>{const e=el('i',cls,v+'%');e.style.width=v+'%';e.title=lab;return e;};
+  dist.appendChild(seg('fav',f,'A favor'));dist.appendChild(seg('con',c,'En contra'));dist.appendChild(seg('ind',i,'Indiferente'));
+  $('#tema-leg').innerHTML='<span><b>A favor</b> '+f+'%</span><span><b>En contra</b> '+c+'%</span><span><b>Indiferente</b> '+i+'%</span>';
+  (d.scores||[]).forEach(s=>$('#tema-scores').appendChild(scoreCard(s)));
+  $('#tema-resumen').textContent=d.resumen;
+  $('#tema-temp').textContent=d.temperatura;
+  $('#tema-pol').textContent=d.polarizacion;
+  $('#tema-accion').textContent=d.accion;
+  (d.tags||[]).forEach(t=>$('#tema-tags').appendChild(el('span','tag',t)));
+}
+
+$('#meth').innerHTML = DATA.metodologia || 'Los indicadores son un Índice de Señal Digital: estimaciones derivadas de menciones públicas, cobertura de medios y conversación rastreable en la web durante el período indicado. No constituyen una encuesta de opinión con muestra representativa ni miden intención de voto.';
+$('#fuentes').innerHTML = '<b style="color:#7A8AA0">Fuentes:</b> ' + (DATA.fuentes||[]).map(f=>'<a href="'+f.url+'" target="_blank" rel="noopener">'+f.titulo+'</a>').join(' · ');
+$('#foot-fecha').textContent = DATA.fecha || '';
+
+if(DATA.mode==='comparador') renderComparador(DATA);
+else if(DATA.mode==='tema') renderTema(DATA);
+else renderFigura(DATA);
+</script>
+</body>
+</html>

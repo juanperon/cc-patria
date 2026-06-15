@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CC PATRIA - Centro de Comando</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0A1628;
+    --bg-secondary: #0F1E38;
+    --bg-card: #132040;
+    --bg-card-hover: #1a2a50;
+    --accent-blue: #1E88E5;
+    --accent-blue-light: #42A5F5;
+    --accent-white: #FFFFFF;
+    --text-primary: #E8EDF5;
+    --text-secondary: #8A9BB8;
+    --text-muted: #4A5A78;
+    --border-color: #1E2F4D;
+    --llaryora: #E63946;
+    --milei: #9B59B6;
+    --loredo: #F39C12;
+    --schiaretti: #2980B9;
+    --success: #27AE60;
+    --warning: #F39C12;
+    --danger: #E74C3C;
+    --sidebar-width: 220px;
+    --header-height: 60px;
+    --transition: all 0.25s ease;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── LOGIN ─── */
+  #login-screen {
+    position: fixed; inset: 0;
+    background: var(--bg-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+  .login-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+  }
+  .login-logo-text {
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin-bottom: 4px;
+  }
+  .login-logo-text span:first-child { color: var(--accent-blue); }
+  .login-logo-text span:last-child { color: var(--accent-white); }
+  .login-subtitle {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+    line-height: 1.5;
+  }
+  .login-field {
+    margin-bottom: 16px;
+    text-align: left;
+  }
+  .login-field label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .login-field input {
+    width: 100%;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-family: inherit;
+    outline: none;
+    transition: var(--transition);
+  }
+  .login-field input:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(30,136,229,0.15); }
+  .login-error {
+    color: var(--danger);
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+    min-height: 18px;
+  }
+  .btn-login {
+    width: 100%;
+    background: var(--accent-blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    letter-spacing: 0.5px;
+  }
+  .btn-login:hover { background: var(--accent-blue-light); transform: translateY(-1px); }
+  .login-version { color: var(--text-muted); font-size: 0.72rem; margin-top: 24px; }
+
+  /* ─── APP SHELL ─── */
+  #app { display: none; }
+  #app.active { display: flex; min-height: 100vh; }
+
+  /* ─── SIDEBAR ─── */
+  #sidebar {
+    width: var(--sidebar-width);
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transition: var(--transition);
+    overflow-y: auto;
+  }
+  .sidebar-logo {
+    padding: 20px 16px 16px;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .logo-text {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    line-height: 1;
+  }
+  .logo-text span.cc { color: var(--accent-blue); }
+  .logo-text span.name { color: var(--accent-white); }
+  .logo-tagline {
+    font-size: 0.58rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  .sidebar-filters {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .filter-label {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 6px;
+    margin-top: 10px;
+  }
+  .filter-label:first-child { margin-top: 0; }
+  select.filter-select {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-primary);
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  select.filter-select:focus { border-color: var(--accent-blue); }
+  .sidebar-nav { padding: 12px 8px; flex: 1; }
+  .nav-section-label {
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 8px 10px 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover { background: var(--bg-card); color: var(--text-primary); }
+  .nav-item.active {
+    background: rgba(30,136,229,0.15);
+    color: var(--accent-blue);
+    border-color: rgba(30,136,229,0.3);
+  }
+  .nav-icon { font-size: 1rem; width: 18px; text-align: center; }
+  .sidebar-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+  .status-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    margin-right: 6px;
+    animation: pulse-dot 2s infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ─── MAIN AREA ─── */
+  #main {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  #header {
+    position: fixed;
+    top: 0;
+    left: var(--sidebar-width);
+    right: 0;
+    height: var(--header-height);
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 99;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .header-section-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .header-badge {
+    background: rgba(30,136,229,0.15);
+    color: var(--accent-blue);
+    border: 1px solid rgba(30,136,229,0.3);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .header-time { color: var(--text-secondary); font-size: 0.78rem; }
+  .header-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    border-radius: 8px;
+    padding: 7px 12px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-family: inherit;
+    transition: var(--transition);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .header-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+  .notif-badge {
+    background: var(--danger);
+    color: #fff;
+    border-radius: 50%;
+    width: 16px; height: 16px;
+    font-size: 0.65rem;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .user-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 5px 14px 5px 8px;
+    font-size: 0.8rem;
+    color: var(--text-primary);
+  }
+  .user-avatar {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .btn-logout {
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-family: inherit;
+    transition: var(--transition);
+  }
+  .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* ─── CONTENT ─── */
+  #content {
+    margin-top: var(--header-height);
+    padding: 24px;
+    flex: 1;
+  }
+
+  /* ─── SECTIONS ─── */
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+  .section-header {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .section-title span { color: var(--accent-blue); }
+  .section-meta { color: var(--text-muted); font-size: 0.78rem; }
+  .section-actions { display: flex; gap: 8px; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    transition: var(--transition);
+  }
+  .card:hover { border-color: rgba(30,136,229,0.3); }
+  .card-title {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  /* ─── KPI GRID ─── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 16px 18px;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-blue);
+  }
+  .kpi-card.red::before { background: var(--llaryora); }
+  .kpi-card.purple::before { background: var(--milei); }
+  .kpi-card.orange::before { background: var(--loredo); }
+  .kpi-card.green::before { background: var(--success); }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .kpi-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .kpi-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .kpi-delta {
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .kpi-delta.pos { color: var(--success); }
+  .kpi-delta.neg { color: var(--danger); }
+  .kpi-delta.neu { color: var(--text-muted); }
+
+  /* ─── GRID LAYOUTS ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-60-40 { display: grid; grid-template-columns: 60fr 40fr; gap: 16px; margin-bottom: 16px; }
+  .grid-40-60 { display: grid; grid-template-columns: 40fr 60fr; gap: 16px; margin-bottom: 16px; }
+
+  /* ─── CHART CONTAINER ─── */
+  .chart-wrapper { position: relative; width: 100%; }
+  .chart-wrapper canvas { max-width: 100%; }
+
+  /* ─── TABLES ─── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .data-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-color);
+    font-weight: 600;
+  }
+  .data-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid rgba(30,47,77,0.5);
+    color: var(--text-primary);
+    vertical-align: middle;
+  }
+  .data-table tr:hover td { background: rgba(30,136,229,0.05); }
+  .data-table tr:last-child td { border-bottom: none; }
+
+  /* ─── CANDIDATE DOT ─── */
+  .cand-dot {
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  /* ─── POWER BAR ─── */
+  .power-bar-wrap { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+  .power-bar-bg {
+    flex: 1; height: 6px; background: var(--bg-secondary); border-radius: 3px; overflow: hidden;
+  }
+  .power-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+  .power-bar-val { font-size: 0.78rem; font-weight: 600; min-width: 28px; text-align: right; }
+
+  /* ─── BADGES ─── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  .badge.bajo { background: rgba(39,174,96,0.15); color: var(--success); border: 1px solid rgba(39,174,96,0.3); }
+  .badge.medio { background: rgba(243,156,18,0.15); color: var(--warning); border: 1px solid rgba(243,156,18,0.3); }
+  .badge.alto { background: rgba(231,76,60,0.15); color: var(--danger); border: 1px solid rgba(231,76,60,0.3); }
+
+  /* ─── TREND ─── */
+  .trend-up { color: var(--success); font-weight: 700; }
+  .trend-down { color: var(--danger); font-weight: 700; }
+  .trend-flat { color: var(--text-muted); font-weight: 700; }
+
+  /* ─── MAP PLACEHOLDER ─── */
+  #map-container {
+    width: 100%;
+    height: 420px;
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .map-departments {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    padding: 20px;
+    width: 100%;
+    height: 100%;
+  }
+  .dept-cell {
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.55rem;
+    text-align: center;
+    padding: 4px;
+    color: #fff;
+    transition: var(--transition);
+    line-height: 1.2;
+    font-weight: 500;
+    position: relative;
+  }
+  .dept-cell:hover { transform: scale(1.08); z-index: 10; box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+  .dept-tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: var(--transition);
+    z-index: 50;
+    color: var(--text-primary);
+  }
+  .dept-cell:hover .dept-tooltip { opacity: 1; }
+
+  /* ─── PROGRESS CIRCLE ─── */
+  .progress-circles { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-around; }
+  .prog-circle-wrap { text-align: center; }
+  .prog-circle {
+    position: relative;
+    width: 100px; height: 100px;
+    margin: 0 auto 8px;
+  }
+  .prog-circle svg { transform: rotate(-90deg); }
+  .prog-circle-val {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .prog-label { font-size: 0.72rem; color: var(--text-secondary); max-width: 100px; line-height: 1.3; }
+
+  /* ─── SCENARIO TABLE ─── */
+  .scenario-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .scenario-row:last-child { border-bottom: none; }
+  .scenario-name { flex: 1; font-size: 0.82rem; color: var(--text-primary); }
+  .scenario-prob { font-size: 0.82rem; font-weight: 600; color: var(--accent-blue); min-width: 40px; text-align: right; }
+  .scenario-bar { flex: 2; height: 6px; background: var(--bg-secondary); border-radius: 3px; overflow: hidden; }
+  .scenario-bar-fill { height: 100%; border-radius: 3px; background: var(--accent-blue); }
+
+  /* ─── ALERTS ─── */
+  .alert-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border: 1px solid;
+    transition: var(--transition);
+  }
+  .alert-item:hover { transform: translateX(4px); }
+  .alert-item.critical { background: rgba(231,76,60,0.08); border-color: rgba(231,76,60,0.25); }
+  .alert-item.warning { background: rgba(243,156,18,0.08); border-color: rgba(243,156,18,0.25); }
+  .alert-item.opportunity { background: rgba(39,174,96,0.08); border-color: rgba(39,174,96,0.25); }
+  .alert-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .alert-body { flex: 1; }
+  .alert-title { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+  .alert-desc { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4; }
+  .alert-time { font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; }
+
+  /* ─── SALA SITUACION ─── */
+  .candidate-card-large {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .candidate-avatar {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .candidate-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+  .candidate-partido { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 16px; }
+  .kpi-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi-mini {
+    background: var(--bg-secondary);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .kpi-mini-val { font-size: 1.2rem; font-weight: 700; }
+  .kpi-mini-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
+
+  /* ─── REPORTES ─── */
+  .report-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+    color: var(--text-primary);
+    text-align: left;
+    margin-bottom: 10px;
+    width: 100%;
+  }
+  .report-btn:hover { border-color: var(--accent-blue); transform: translateX(4px); }
+  .report-icon { font-size: 1.5rem; }
+  .report-info h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 2px; }
+  .report-info p { font-size: 0.75rem; color: var(--text-muted); }
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--accent-blue);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 0.82rem;
+    color: var(--text-primary);
+    z-index: 9999;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    max-width: 300px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    :root { --sidebar-width: 0px; }
+    #sidebar { transform: translateX(-220px); width: 220px; }
+    #sidebar.open { transform: translateX(0); }
+    #header { left: 0; }
+    #main { margin-left: 0; }
+    #menu-toggle { display: flex !important; }
+    .grid-2, .grid-3, .grid-60-40, .grid-40-60 { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .header-time { display: none; }
+  }
+  #menu-toggle {
+    display: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 1rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+  ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-blue); }
+
+  /* ─── RADAR SMALL ─── */
+  .radar-small { max-width: 140px; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ LOGIN ═══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo-text"><span>CC</span> <span>PATRIA</span></div>
+    <div class="login-subtitle">Centro de Comando<br>Plataforma de Análisis Territorial, Riesgo e Inteligencia Artificial</div>
+    <div class="login-field">
+      <label>Usuario</label>
+      <input type="text" id="login-user" placeholder="Usuario" autocomplete="off">
+    </div>
+    <div class="login-field">
+      <label>Contraseña</label>
+      <input type="password" id="login-pass" placeholder="Contraseña">
+    </div>
+    <div class="login-error" id="login-error"></div>
+    <button class="btn-login" onclick="doLogin()">INGRESAR AL SISTEMA</button>
+    <div class="login-version">v2.4.1 · Datos al 14/06/2026 · Confidencial</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ APP ═══ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-text"><span class="cc">CC</span> <span class="name">PATRIA</span></div>
+      <div class="logo-tagline">Centro de Comando<br>Análisis Territorial e IA</div>
+    </div>
+
+    <div class="sidebar-filters">
+      <div class="filter-label">Provincia</div>
+      <select class="filter-select" id="f-provincia" onchange="applyFilters()">
+        <option value="cordoba">Córdoba</option>
+      </select>
+      <div class="filter-label">Región</div>
+      <select class="filter-select" id="f-region" onchange="applyFilters()">
+        <option value="all">Todas</option>
+        <option value="capital">Capital</option>
+        <option value="centro">Centro</option>
+        <option value="norte">Norte</option>
+        <option value="sur">Sur</option>
+        <option value="oeste">Oeste</option>
+      </select>
+      <div class="filter-label">Departamento</div>
+      <select class="filter-select" id="f-departamento" onchange="applyFilters()">
+        <option value="all">Todos</option>
+        <option value="capital">Capital</option>
+        <option value="colon">Colón</option>
+        <option value="rio_cuarto">Río Cuarto</option>
+        <option value="san_justo">San Justo</option>
+        <option value="punilla">Punilla</option>
+        <option value="general_san_martin">Gral. San Martín</option>
+      </select>
+      <div class="filter-label">Municipio</div>
+      <select class="filter-select" id="f-municipio" onchange="applyFilters()">
+        <option value="all">Todos</option>
+        <option value="cordoba_capital">Córdoba Capital</option>
+        <option value="rio_cuarto">Río Cuarto</option>
+        <option value="villa_maria">Villa María</option>
+        <option value="san_francisco">San Francisco</option>
+        <option value="villa_carlos_paz">Villa Carlos Paz</option>
+      </select>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Módulos</div>
+      <div class="nav-item active" onclick="navigate('resumen')">
+        <span class="nav-icon">📊</span> Dashboard General
+      </div>
+      <div class="nav-item" onclick="navigate('mapa')">
+        <span class="nav-icon">🗺️</span> Mapa Electoral
+      </div>
+      <div class="nav-item" onclick="navigate('digital')">
+        <span class="nav-icon">⚡</span> Poder Digital
+      </div>
+      <div class="nav-item" onclick="navigate('clima')">
+        <span class="nav-icon">🌡️</span> Clima Social
+      </div>
+      <div class="nav-item" onclick="navigate('simulador')">
+        <span class="nav-icon">🎯</span> Simulador Probabilístico
+      </div>
+      <div class="nav-item" onclick="navigate('sala')">
+        <span class="nav-icon">🛡️</span> Sala de Situación
+      </div>
+      <div class="nav-item" onclick="navigate('alertas')">
+        <span class="nav-icon">🔔</span> Alertas IA
+        <span style="margin-left:auto;background:var(--danger);color:#fff;border-radius:10px;padding:1px 7px;font-size:0.65rem;font-weight:700;">3</span>
+      </div>
+      <div class="nav-item" onclick="navigate('reportes')">
+        <span class="nav-icon">📄</span> Reportes
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <span class="status-dot"></span>Sistema en línea<br>
+      <span style="display:block;margin-top:3px;">Última sync: hace 12 min</span>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- HEADER -->
+    <header id="header">
+      <div class="header-left">
+        <button id="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="header-section-title" id="section-title">Dashboard General</div>
+        <div class="header-badge" id="section-badge">RESUMEN</div>
+      </div>
+      <div class="header-right">
+        <div class="header-time" id="live-time">14/06/2026 · 09:47</div>
+        <button class="header-btn">
+          🔔 Notificaciones <div class="notif-badge">3</div>
+        </button>
+        <button class="header-btn" onclick="navigate('reportes')">
+          ⬇️ Exportar
+        </button>
+        <div class="user-chip">
+          <div class="user-avatar">T</div>
+          Test
+        </div>
+        <button class="btn-logout" onclick="doLogout()">Salir</button>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div id="content">
+
+      <!-- ══ S1: RESUMEN NACIONAL ══ -->
+      <div class="section active" id="sec-resumen">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Dashboard <span>General</span></div>
+            <div class="section-meta">Córdoba · Elecciones 2026 · Datos al 14/06/2026</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Participación</div>
+            <div class="kpi-value">71,3%</div>
+            <div class="kpi-delta neg">▼ 2,1pp vs 2019</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Abstención</div>
+            <div class="kpi-value">28,7%</div>
+            <div class="kpi-delta pos">▲ 2,1pp vs 2019</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Votos Totales</div>
+            <div class="kpi-value" style="font-size:1.3rem;">3.121.987</div>
+            <div class="kpi-delta neu">Padrón: 4.380.215</div>
+          </div>
+          <div class="kpi-card red">
+            <div class="kpi-label">Imagen Llaryora</div>
+            <div class="kpi-value">44,2%</div>
+            <div class="kpi-delta neg">▼ 1,8pp mensual</div>
+          </div>
+          <div class="kpi-card purple">
+            <div class="kpi-label">Imagen Milei</div>
+            <div class="kpi-value">52,1%</div>
+            <div class="kpi-delta pos">▲ 3,4pp mensual</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">En Blanco / Nulos</div>
+            <div class="kpi-value">3,7%</div>
+            <div class="kpi-delta neu">115.513 votos</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">Índice Competitividad</div>
+            <div class="kpi-value">0,86</div>
+            <div class="kpi-delta pos">Elección muy reñida</div>
+          </div>
+        </div>
+
+        <div class="grid-60-40">
+          <div class="card">
+            <div class="card-title">Intención de voto — Evolución mensual</div>
+            <div class="chart-wrapper" style="height:260px;">
+              <canvas id="chart-evolucion"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Distribución actual de votos</div>
+            <div class="chart-wrapper" style="height:260px;">
+              <canvas id="chart-donut"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Desempeño por región</div>
+            <div class="chart-wrapper" style="height:220px;">
+              <canvas id="chart-regiones"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Índices clave del territorio</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Indicador</th>
+                  <th>Valor</th>
+                  <th>Tendencia</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Confianza institucional</td><td>31,4%</td><td class="trend-down">▼</td></tr>
+                <tr><td>Intención de voto positivo</td><td>58,7%</td><td class="trend-flat">→</td></tr>
+                <tr><td>Volatilidad del electorado</td><td>Alto</td><td class="trend-up">▲</td></tr>
+                <tr><td>Transferencia de votos</td><td>22,3%</td><td class="trend-up">▲</td></tr>
+                <tr><td>Satisfacción gestión prov.</td><td>38,9%</td><td class="trend-down">▼</td></tr>
+                <tr><td>NSE bajo movilizado</td><td>64,1%</td><td class="trend-up">▲</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ S2: MAPA ELECTORAL ══ -->
+      <div class="section" id="sec-mapa">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Mapa <span>Electoral</span></div>
+            <div class="section-meta">26 departamentos · Córdoba · Sentimiento digital territorializado</div>
+          </div>
+        </div>
+
+        <div class="grid-60-40">
+          <div class="card" style="padding:12px;">
+            <div class="card-title" style="padding:0 8px 8px;">Sentimiento por departamento (hover para detalles)</div>
+            <div id="map-container">
+              <div class="map-departments" id="dept-grid"></div>
+            </div>
+            <div style="display:flex;gap:16px;padding:12px 8px 4px;font-size:0.72rem;color:var(--text-secondary);">
+              <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:#E63946;display:inline-block;"></span>Negativo</span>
+              <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:#F39C12;display:inline-block;"></span>Neutro</span>
+              <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:#27AE60;display:inline-block;"></span>Positivo</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card">
+              <div class="card-title">Top departamentos — Intención voto</div>
+              <table class="data-table">
+                <thead><tr><th>Departamento</th><th>Llaryora</th><th>Milei</th><th>Sentim.</th></tr></thead>
+                <tbody>
+                  <tr><td>Capital</td><td style="color:var(--llaryora)">41,2%</td><td style="color:var(--milei)">34,8%</td><td class="badge medio" style="font-size:0.65rem;">Neutro</td></tr>
+                  <tr><td>Colón</td><td style="color:var(--llaryora)">38,7%</td><td style="color:var(--milei)">31,2%</td><td class="badge bajo" style="font-size:0.65rem;">Positivo</td></tr>
+                  <tr><td>Río Cuarto</td><td style="color:var(--llaryora)">35,4%</td><td style="color:var(--milei)">37,9%</td><td class="badge alto" style="font-size:0.65rem;">Negativo</td></tr>
+                  <tr><td>Punilla</td><td style="color:var(--llaryora)">42,1%</td><td style="color:var(--milei)">29,4%</td><td class="badge bajo" style="font-size:0.65rem;">Positivo</td></tr>
+                  <tr><td>San Justo</td><td style="color:var(--llaryora)">39,3%</td><td style="color:var(--milei)">33,6%</td><td class="badge medio" style="font-size:0.65rem;">Neutro</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <div class="card-title">Concentración del voto</div>
+              <div class="chart-wrapper" style="height:160px;">
+                <canvas id="chart-concentracion"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ S3: PODER DIGITAL ══ -->
+      <div class="section" id="sec-digital">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Poder <span>Digital</span></div>
+            <div class="section-meta">Índice sintético: redes sociales + Google Trends + Meta Ads · 624 registros DINE</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+          <div class="kpi-card red">
+            <div class="kpi-label">Llaryora PD</div>
+            <div class="kpi-value">68,4</div>
+            <div class="kpi-delta neg">▼ 2,1 pts</div>
+          </div>
+          <div class="kpi-card purple">
+            <div class="kpi-label">Milei PD</div>
+            <div class="kpi-value">74,2</div>
+            <div class="kpi-delta pos">▲ 5,3 pts</div>
+          </div>
+          <div class="kpi-card orange">
+            <div class="kpi-label">Loredo PD</div>
+            <div class="kpi-value">51,7</div>
+            <div class="kpi-delta pos">▲ 0,8 pts</div>
+          </div>
+          <div class="kpi-card" style="--accent-blue:var(--schiaretti);">
+            <div class="kpi-label">Schiaretti PD</div>
+            <div class="kpi-value">44,3</div>
+            <div class="kpi-delta neg">▼ 3,2 pts</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title">Ranking completo — Poder Digital e Inteligencia de Señal</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Candidato</th>
+                <th>Poder Digital</th>
+                <th>Sentimiento</th>
+                <th>Riesgo</th>
+                <th>Tendencia</th>
+                <th>Vol. Conversación</th>
+                <th>Meta Ads (€)</th>
+                <th>Google Trends</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="cand-dot"><span class="dot" style="background:var(--milei)"></span>Javier Milei</span></td>
+                <td>
+                  <div class="power-bar-wrap">
+                    <div class="power-bar-bg"><div class="power-bar-fill" style="width:74%;background:var(--milei)"></div></div>
+                    <span class="power-bar-val" style="color:var(--milei)">74</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="power-bar-wrap">
+                    <div class="power-bar-bg"><div class="power-bar-fill" style="width:61%;background:var(--success)"></div></div>
+                    <span class="power-bar-val">61</span>
+                  </div>
+                </td>
+                <td><span class="badge medio">Medio</span></td>
+                <td class="trend-up">▲ +5,3</td>
+                <td>48.720</td>
+                <td>$142.500</td>
+                <td>82/100</td>
+              </tr>
+              <tr>
+                <td><span class="cand-dot"><span class="dot" style="background:var(--llaryora)"></span>Martín Llaryora</span></td>
+                <td>
+                  <div class="power-bar-wrap">
+                    <div class="power-bar-bg"><div class="power-bar-fill" style="width:68%;background:var(--llaryora)"></div></div>
+                    <span class="power-bar-val" style="color:var(--llaryora)">68</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="power-bar-wrap">
+                    <div class="power-bar-bg"><div class="power-bar-fill" style="width:54%;background:var(--warning)"></div></div>
+                    <span class="power-bar-val">54</span>
+                  </div>
+                </td>
+                <td><span class="badge medio">Medio</span></td>
+                <td class="trend-down">▼ -2,1</td>
+                <td>41.380</td>
+                <td>$198.200</td>
+                <td>69/100</td>
+              </tr>
+              <tr>
+                <td><span class="cand-dot"><span class="dot" style="background:var(--loredo)"></span>Rodrigo Loredo</span></td>
+                <td>
+                  <div class="power-bar-wrap">
+                    <div class="power-bar-bg"><div class="power-bar-fill" style="width:52%;background:var(--loredo)"></div></div>
+                    <span class="power-bar-val" style="color:var(--loredo)">52</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="power-bar-wrap">
+                    <div class="power-bar-bg"><div class="power-bar-fill" style="width:58%;background:var(--success)"></div></div>
+                    <span class="power-bar-val">58</span>
+                  </div>
+                </td>
+                <td><span class="badge bajo">Bajo</span></td>
+                <td class="trend-up">▲ +0,8</td>
+                <td>22.940</td>
+                <td>$87.300</td>
+                <td>51/100</td>
+              </tr>
+              <tr>
+                <td><span class="cand-dot"><span class="dot" style="background:var(--schiaretti)"></span>Juan Schiaretti</span></td>
+                <td>
+                  <div class="power-bar-wrap">
+                    <div class="power-bar-bg"><div class="power-bar-fill" style="width:44%;background:var(--schiaretti)"></div></div>
+                    <span class="power-bar-val" style="color:var(--schiaretti)">44</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="power-bar-wrap">
+                    <div class="power-bar-bg"><div class="power-bar-fill" style="width:49%;background:var(--warning)"></div></div>
+                    <span class="power-bar-val">49</span>
+                  </div>
+                </td>
+                <td><span class="badge alto">Alto</span></td>
+                <td class="trend-down">▼ -3,2</td>
+                <td>17.120</td>
+                <td>$54.800</td>
+                <td>38/100</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Evolución poder digital — últimos 30 días</div>
+            <div class="chart-wrapper" style="height:220px;">
+              <canvas id="chart-digital-evol"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Inversión publicidad digital (Meta Ads)</div>
+            <div class="chart-wrapper" style="height:220px;">
+              <canvas id="chart-meta-ads"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ S4: CLIMA SOCIAL ══ -->
+      <div class="section" id="sec-clima">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Clima <span>Social</span></div>
+            <div class="section-meta">Análisis emocional del electorado · 141 puntos Google Trends + redes sociales</div>
+          </div>
+        </div>
+
+        <div class="grid-60-40">
+          <div class="card">
+            <div class="card-title">Timeline emocional — últimos 30 días</div>
+            <div class="chart-wrapper" style="height:260px;">
+              <canvas id="chart-emociones-tiempo"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Radar emocional del electorado cordobés</div>
+            <div class="chart-wrapper" style="height:260px;">
+              <canvas id="chart-radar"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Temas principales — Agenda ciudadana</div>
+            <table class="data-table">
+              <thead><tr><th>Tema</th><th>Relevancia</th><th>Volumen</th><th>Tendencia</th></tr></thead>
+              <tbody>
+                <tr><td>💸 Inflación / Economía</td><td><div class="power-bar-wrap"><div class="power-bar-bg"><div class="power-bar-fill" style="width:88%;background:var(--danger)"></div></div><span class="power-bar-val">88</span></div></td><td>31.420</td><td class="trend-up">▲</td></tr>
+                <tr><td>🔒 Seguridad pública</td><td><div class="power-bar-wrap"><div class="power-bar-bg"><div class="power-bar-fill" style="width:81%;background:var(--warning)"></div></div><span class="power-bar-val">81</span></div></td><td>24.810</td><td class="trend-up">▲</td></tr>
+                <tr><td>💼 Empleo / Trabajo</td><td><div class="power-bar-wrap"><div class="power-bar-bg"><div class="power-bar-fill" style="width:74%;background:var(--warning)"></div></div><span class="power-bar-val">74</span></div></td><td>18.930</td><td class="trend-flat">→</td></tr>
+                <tr><td>🏫 Educación</td><td><div class="power-bar-wrap"><div class="power-bar-bg"><div class="power-bar-fill" style="width:62%;background:var(--accent-blue)"></div></div><span class="power-bar-val">62</span></div></td><td>14.270</td><td class="trend-down">▼</td></tr>
+                <tr><td>🏥 Salud pública</td><td><div class="power-bar-wrap"><div class="power-bar-bg"><div class="power-bar-fill" style="width:57%;background:var(--accent-blue)"></div></div><span class="power-bar-val">57</span></div></td><td>12.640</td><td class="trend-flat">→</td></tr>
+                <tr><td>🛣️ Infraestructura</td><td><div class="power-bar-wrap"><div class="power-bar-bg"><div class="power-bar-fill" style="width:43%;background:var(--success)"></div></div><span class="power-bar-val">43</span></div></td><td>9.180</td><td class="trend-down">▼</td></tr>
+                <tr><td>🌱 Medio ambiente</td><td><div class="power-bar-wrap"><div class="power-bar-bg"><div class="power-bar-fill" style="width:31%;background:var(--success)"></div></div><span class="power-bar-val">31</span></div></td><td>6.710</td><td class="trend-up">▲</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-title">Distribución emocional por segmento</div>
+            <div class="chart-wrapper" style="height:280px;">
+              <canvas id="chart-emociones-seg"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ S5: SIMULADOR ══ -->
+      <div class="section" id="sec-simulador">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Simulador <span>Probabilístico</span></div>
+            <div class="section-meta">Modelo bayesiano · 10.000 simulaciones · IC 95% · Actualizado 14/06/2026</div>
+          </div>
+        </div>
+
+        <div class="progress-circles" style="margin-bottom:20px;">
+          <div class="prog-circle-wrap">
+            <div class="prog-circle">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--border-color)" stroke-width="8"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--llaryora)" stroke-width="8"
+                  stroke-dasharray="263.9" stroke-dashoffset="141.7" stroke-linecap="round"/>
+              </svg>
+              <div class="prog-circle-val" style="color:var(--llaryora)">46,3%</div>
+            </div>
+            <div class="prog-label">Prob. victoria<br>Llaryora</div>
+          </div>
+          <div class="prog-circle-wrap">
+            <div class="prog-circle">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--border-color)" stroke-width="8"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--accent-blue)" stroke-width="8"
+                  stroke-dasharray="263.9" stroke-dashoffset="56.2" stroke-linecap="round"/>
+              </svg>
+              <div class="prog-circle-val">78,6%</div>
+            </div>
+            <div class="prog-label">Prob.<br>Balotaje</div>
+          </div>
+          <div class="prog-circle-wrap">
+            <div class="prog-circle">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--border-color)" stroke-width="8"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--danger)" stroke-width="8"
+                  stroke-dasharray="263.9" stroke-dashoffset="141.4" stroke-linecap="round"/>
+              </svg>
+              <div class="prog-circle-val" style="color:var(--danger)">53,7%</div>
+            </div>
+            <div class="prog-label">Riesgo<br>derrota</div>
+          </div>
+          <div class="prog-circle-wrap">
+            <div class="prog-circle">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--border-color)" stroke-width="8"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--success)" stroke-width="8"
+                  stroke-dasharray="263.9" stroke-dashoffset="62.5" stroke-linecap="round"/>
+              </svg>
+              <div class="prog-circle-val" style="color:var(--success)">72,1%</div>
+            </div>
+            <div class="prog-label">Participación<br>estimada</div>
+          </div>
+          <div class="prog-circle-wrap">
+            <div class="prog-circle">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--border-color)" stroke-width="8"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--warning)" stroke-width="8"
+                  stroke-dasharray="263.9" stroke-dashoffset="131.9" stroke-linecap="round"/>
+              </svg>
+              <div class="prog-circle-val" style="color:var(--warning)">0,68</div>
+            </div>
+            <div class="prog-label">Índice<br>incertidumbre</div>
+          </div>
+        </div>
+
+        <div class="grid-60-40">
+          <div class="card">
+            <div class="card-title">Distribución probabilística de votos (10.000 simulaciones)</div>
+            <div class="chart-wrapper" style="height:240px;">
+              <canvas id="chart-distribucion"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Matriz de escenarios</div>
+            <div class="scenario-row">
+              <div class="scenario-name">Victoria Llaryora 1ra vuelta</div>
+              <div class="scenario-bar"><div class="scenario-bar-fill" style="width:21%;background:var(--llaryora)"></div></div>
+              <div class="scenario-prob" style="color:var(--llaryora)">21%</div>
+            </div>
+            <div class="scenario-row">
+              <div class="scenario-name">Balotaje Llaryora vs Milei</div>
+              <div class="scenario-bar"><div class="scenario-bar-fill" style="width:45%;background:var(--accent-blue)"></div></div>
+              <div class="scenario-prob">45%</div>
+            </div>
+            <div class="scenario-row">
+              <div class="scenario-name">Balotaje Milei vs Loredo</div>
+              <div class="scenario-bar"><div class="scenario-bar-fill" style="width:18%;background:var(--milei)"></div></div>
+              <div class="scenario-prob" style="color:var(--milei)">18%</div>
+            </div>
+            <div class="scenario-row">
+              <div class="scenario-name">Victoria Milei 1ra vuelta</div>
+              <div class="scenario-bar"><div class="scenario-bar-fill" style="width:12%;background:var(--milei)"></div></div>
+              <div class="scenario-prob" style="color:var(--milei)">12%</div>
+            </div>
+            <div class="scenario-row">
+              <div class="scenario-name">Escenario sorpresa (Loredo)</div>
+              <div class="scenario-bar"><div class="scenario-bar-fill" style="width:4%;background:var(--loredo)"></div></div>
+              <div class="scenario-prob" style="color:var(--loredo)">4%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ S6: SALA DE SITUACION ══ -->
+      <div class="section" id="sec-sala">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Sala de <span>Situación</span></div>
+            <div class="section-meta">Vista ejecutiva · Comparativa en tiempo real</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="candidate-card-large">
+            <div class="candidate-avatar" style="background:var(--llaryora)">ML</div>
+            <div class="candidate-name" style="color:var(--llaryora)">Martín Llaryora</div>
+            <div class="candidate-partido">PJ / Unión por Córdoba</div>
+            <div class="kpi-mini-grid">
+              <div class="kpi-mini">
+                <div class="kpi-mini-val" style="color:var(--llaryora)">44,2%</div>
+                <div class="kpi-mini-label">Imagen pos.</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-val" style="color:var(--danger)">-1,8pp</div>
+                <div class="kpi-mini-label">Var. mensual</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-val">68,4</div>
+                <div class="kpi-mini-label">Poder digital</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-val">54</div>
+                <div class="kpi-mini-label">Sentimiento</div>
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <span class="badge medio" style="margin-right:6px;">Riesgo: Medio</span>
+              <span class="trend-down">▼ Bajando</span>
+            </div>
+          </div>
+          <div class="candidate-card-large">
+            <div class="candidate-avatar" style="background:var(--milei)">JM</div>
+            <div class="candidate-name" style="color:var(--milei)">Javier Milei</div>
+            <div class="candidate-partido">La Libertad Avanza</div>
+            <div class="kpi-mini-grid">
+              <div class="kpi-mini">
+                <div class="kpi-mini-val" style="color:var(--milei)">52,1%</div>
+                <div class="kpi-mini-label">Imagen pos.</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-val" style="color:var(--success)">+3,4pp</div>
+                <div class="kpi-mini-label">Var. mensual</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-val">74,2</div>
+                <div class="kpi-mini-label">Poder digital</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-val">61</div>
+                <div class="kpi-mini-label">Sentimiento</div>
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <span class="badge medio" style="margin-right:6px;">Riesgo: Medio</span>
+              <span class="trend-up">▲ Subiendo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Comparativa directa Llaryora vs Milei</div>
+            <div class="chart-wrapper" style="height:240px;">
+              <canvas id="chart-comparativa"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Alertas IA prioritarias</div>
+            <div class="alert-item critical">
+              <div class="alert-icon">🔴</div>
+              <div class="alert-body">
+                <div class="alert-title">Caída imagen Llaryora — Capital</div>
+                <div class="alert-desc">-4,2pp en 72hs. Correlaciona con debate del 11/06. Zona prioritaria de intervención.</div>
+                <div class="alert-time">Hace 2 horas</div>
+              </div>
+            </div>
+            <div class="alert-item warning">
+              <div class="alert-icon">🟡</div>
+              <div class="alert-body">
+                <div class="alert-title">Aumento volatilidad — Sur provincial</div>
+                <div class="alert-desc">Ríos Cuarto y Juárez muestran transferencia de votos inusual entre Loredo y Milei.</div>
+                <div class="alert-time">Hace 5 horas</div>
+              </div>
+            </div>
+            <div class="alert-item opportunity">
+              <div class="alert-icon">🟢</div>
+              <div class="alert-body">
+                <div class="alert-title">Oportunidad — Punilla y Calamuchita</div>
+                <div class="alert-desc">Sentimiento positivo en aumento. Bajo costo de impacto digital. Zona para reforzar.</div>
+                <div class="alert-time">Hace 8 horas</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">KPIs ejecutivos — Los 4 candidatos</div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Candidato</th><th>Intención voto</th><th>Imagen positiva</th><th>Poder digital</th><th>Sentimiento</th><th>Riesgo</th><th>Proyección</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="cand-dot"><span class="dot" style="background:var(--llaryora)"></span>Llaryora</span></td>
+                <td>38,4%</td><td>44,2%</td><td>68,4</td><td>54/100</td>
+                <td><span class="badge medio">Medio</span></td>
+                <td class="trend-down">▼ Bajando</td>
+              </tr>
+              <tr>
+                <td><span class="cand-dot"><span class="dot" style="background:var(--milei)"></span>Milei</span></td>
+                <td>33,7%</td><td>52,1%</td><td>74,2</td><td>61/100</td>
+                <td><span class="badge medio">Medio</span></td>
+                <td class="trend-up">▲ Subiendo</td>
+              </tr>
+              <tr>
+                <td><span class="cand-dot"><span class="dot" style="background:var(--loredo)"></span>Loredo</span></td>
+                <td>19,8%</td><td>48,3%</td><td>51,7</td><td>58/100</td>
+                <td><span class="badge bajo">Bajo</span></td>
+                <td class="trend-up">▲ Estable+</td>
+              </tr>
+              <tr>
+                <td><span class="cand-dot"><span class="dot" style="background:var(--schiaretti)"></span>Schiaretti</span></td>
+                <td>8,1%</td><td>39,7%</td><td>44,3</td><td>49/100</td>
+                <td><span class="badge alto">Alto</span></td>
+                <td class="trend-down">▼ Bajando</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ S7: ALERTAS IA ══ -->
+      <div class="section" id="sec-alertas">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Alertas <span>IA</span></div>
+            <div class="section-meta">Detección automática de señales · Actualizado cada 15 min</div>
+          </div>
+          <div class="section-actions">
+            <button class="header-btn">Marcar todo como leído</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:16px;">
+          <div class="kpi-card" style="--card-border: var(--danger);">
+            <div class="kpi-label" style="color:var(--danger)">Críticas</div>
+            <div class="kpi-value" style="color:var(--danger)">3</div>
+            <div class="kpi-delta neg">Requieren acción inmediata</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" style="color:var(--warning)">Advertencias</div>
+            <div class="kpi-value" style="color:var(--warning)">5</div>
+            <div class="kpi-delta neu">Monitoreo requerido</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">Oportunidades</div>
+            <div class="kpi-value" style="color:var(--success)">4</div>
+            <div class="kpi-delta pos">Para capitalizar</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="card" style="margin-bottom:12px;">
+              <div class="card-title" style="color:var(--danger)">Alertas Críticas</div>
+              <div class="alert-item critical">
+                <div class="alert-icon">🔴</div>
+                <div class="alert-body">
+                  <div class="alert-title">Caída intención voto — Capital (-4,2pp)</div>
+                  <div class="alert-desc">Correlaciona con cobertura negativa post-debate. Afecta NSE medio y medio-alto. 48hs para contrarrestar.</div>
+                  <div class="alert-time">📍 Capital · Hace 2 hs</div>
+                </div>
+              </div>
+              <div class="alert-item critical">
+                <div class="alert-icon">🔴</div>
+                <div class="alert-body">
+                  <div class="alert-title">Pico de sentimiento negativo — Twitter/X</div>
+                  <div class="alert-desc">+218% menciones negativas en 6hs. Hashtag adversario trending. Riesgo de viralización.</div>
+                  <div class="alert-time">📍 Provincial · Hace 3 hs</div>
+                </div>
+              </div>
+              <div class="alert-item critical">
+                <div class="alert-icon">🔴</div>
+                <div class="alert-body">
+                  <div class="alert-title">Pérdida voto joven — 18-30 años</div>
+                  <div class="alert-desc">Segmento migra a Milei. -6pp en 2 semanas. Alto riesgo en departamentos universitarios.</div>
+                  <div class="alert-time">📍 Colón, Capital · Hace 6 hs</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:12px;">
+              <div class="card-title" style="color:var(--warning)">Advertencias</div>
+              <div class="alert-item warning">
+                <div class="alert-icon">🟡</div>
+                <div class="alert-body">
+                  <div class="alert-title">Transferencia voto — Sur provincial</div>
+                  <div class="alert-desc">Schiaretti pierde 3,2pp que van a Loredo. Zona puede cambiar resultado en 2da vuelta.</div>
+                  <div class="alert-time">📍 Río Cuarto, Juárez · Hace 5 hs</div>
+                </div>
+              </div>
+              <div class="alert-item warning">
+                <div class="alert-icon">🟡</div>
+                <div class="alert-body">
+                  <div class="alert-title">Incremento gasto Meta Ads — Milei</div>
+                  <div class="alert-desc">+340% inversión publicitaria vs. semana anterior. Saturación de segmentos clave en proceso.</div>
+                  <div class="alert-time">📍 Digital · Hace 8 hs</div>
+                </div>
+              </div>
+              <div class="alert-item warning">
+                <div class="alert-icon">🟡</div>
+                <div class="alert-body">
+                  <div class="alert-title">Baja participación proyectada — Norte</div>
+                  <div class="alert-desc">Departamentos del norte proyectan abstención del 34%. Puede impactar cómputo final.</div>
+                  <div class="alert-time">📍 Tulumba, Sobremonte · Hace 12 hs</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="color:var(--success)">Oportunidades</div>
+              <div class="alert-item opportunity">
+                <div class="alert-icon">🟢</div>
+                <div class="alert-body">
+                  <div class="alert-title">Alta receptividad — Punilla y Calamuchita</div>
+                  <div class="alert-desc">Sentimiento positivo sólido. CPM bajo en Meta Ads. Oportunidad de refuerzo de narrativa.</div>
+                  <div class="alert-time">📍 Punilla, Calamuchita · Hace 4 hs</div>
+                </div>
+              </div>
+              <div class="alert-item opportunity">
+                <div class="alert-icon">🟢</div>
+                <div class="alert-body">
+                  <div class="alert-title">Tendencia positiva en agenda de seguridad</div>
+                  <div class="alert-desc">Propuesta seguridad gana tracción orgánica. Momento ideal para campaña de refuerzo.</div>
+                  <div class="alert-time">📍 Provincial · Hace 7 hs</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ S8: REPORTES ══ -->
+      <div class="section" id="sec-reportes">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Centro de <span>Reportes</span></div>
+            <div class="section-meta">Exportación de inteligencia · Formatos PDF y CSV</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Informes disponibles</div>
+            <button class="report-btn" onclick="mockExport('PDF: Informe ejecutivo semanal')">
+              <span class="report-icon">📋</span>
+              <div class="report-info">
+                <h4>Informe Ejecutivo Semanal</h4>
+                <p>Resumen de todos los indicadores · Formato PDF · 14/06/2026</p>
+              </div>
+            </button>
+            <button class="report-btn" onclick="mockExport('PDF: Análisis territorial completo')">
+              <span class="report-icon">🗺️</span>
+              <div class="report-info">
+                <h4>Análisis Territorial Completo</h4>
+                <p>26 departamentos · Sentimiento + intención voto · PDF</p>
+              </div>
+            </button>
+            <button class="report-btn" onclick="mockExport('PDF: Radar de amenazas IA')">
+              <span class="report-icon">🔔</span>
+              <div class="report-info">
+                <h4>Radar de Amenazas IA</h4>
+                <p>Alertas críticas y oportunidades · PDF ejecutivo</p>
+              </div>
+            </button>
+            <button class="report-btn" onclick="mockExport('PDF: Simulación probabilística')">
+              <span class="report-icon">🎯</span>
+              <div class="report-info">
+                <h4>Simulación Probabilística</h4>
+                <p>Escenarios + distribución de votos · PDF técnico</p>
+              </div>
+            </button>
+          </div>
+          <div class="card">
+            <div class="card-title">Exportación de datos</div>
+            <button class="report-btn" onclick="mockExport('CSV: Dataset DINE completo (624 registros)')">
+              <span class="report-icon">📊</span>
+              <div class="report-info">
+                <h4>Dataset DINE completo</h4>
+                <p>624 registros · Todas las variables · CSV</p>
+              </div>
+            </button>
+            <button class="report-btn" onclick="mockExport('CSV: Métricas Meta Ads (30 registros)')">
+              <span class="report-icon">📱</span>
+              <div class="report-info">
+                <h4>Métricas Meta Ads</h4>
+                <p>30 campañas · Inversión + alcance + conversiones · CSV</p>
+              </div>
+            </button>
+            <button class="report-btn" onclick="mockExport('CSV: Google Trends territorializado (141 puntos)')">
+              <span class="report-icon">📈</span>
+              <div class="report-info">
+                <h4>Google Trends territorializado</h4>
+                <p>141 puntos · Serie temporal · CSV</p>
+              </div>
+            </button>
+            <button class="report-btn" onclick="mockExport('CSV: Tabla de alertas IA completa')">
+              <span class="report-icon">🤖</span>
+              <div class="report-info">
+                <h4>Alertas IA — histórico</h4>
+                <p>Todas las alertas + estados + territorio · CSV</p>
+              </div>
+            </button>
+            <div style="margin-top:16px;padding:12px;background:var(--bg-secondary);border-radius:8px;font-size:0.78rem;color:var(--text-secondary);">
+              <strong style="color:var(--text-primary);">Próxima actualización automática:</strong><br>
+              14/06/2026 a las 22:00 hs · Sincronización completa con Supabase
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════════════
+const CREDS = { user: 'Test', pass: 'test777' };
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value.trim();
+  const err = document.getElementById('login-error');
+  if (u === CREDS.user && p === CREDS.pass) {
+    localStorage.setItem('patria_auth', '1');
+    localStorage.setItem('patria_user', u);
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').classList.add('active');
+    initApp();
+  } else {
+    err.textContent = 'Usuario o contraseña incorrectos.';
+    document.getElementById('login-pass').value = '';
+  }
+}
+
+function doLogout() {
+  localStorage.removeItem('patria_auth');
+  localStorage.removeItem('patria_user');
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-error').textContent = '';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  if (localStorage.getItem('patria_auth') === '1') {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').classList.add('active');
+    initApp();
+  }
+  document.getElementById('login-pass').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doLogin();
+  });
+  document.getElementById('login-user').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doLogin();
+  });
+});
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+const sections = {
+  resumen: { title: 'Dashboard General', badge: 'RESUMEN' },
+  mapa: { title: 'Mapa Electoral', badge: 'MAPA' },
+  digital: { title: 'Poder Digital', badge: 'DIGITAL' },
+  clima: { title: 'Clima Social', badge: 'SOCIAL' },
+  simulador: { title: 'Simulador Probabilístico', badge: 'SIMULADOR' },
+  sala: { title: 'Sala de Situación', badge: 'EJECUTIVO' },
+  alertas: { title: 'Alertas IA', badge: 'ALERTAS' },
+  reportes: { title: 'Centro de Reportes', badge: 'REPORTES' }
+};
+
+let currentSection = 'resumen';
+
+function navigate(sec) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + sec).classList.add('active');
+  const navItems = document.querySelectorAll('.nav-item');
+  const idx = Object.keys(sections).indexOf(sec);
+  if (navItems[idx]) navItems[idx].classList.add('active');
+  document.getElementById('section-title').textContent = sections[sec].title;
+  document.getElementById('section-badge').textContent = sections[sec].badge;
+  currentSection = sec;
+  if (window.innerWidth <= 768) closeSidebar();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════════════
+// CLOCK
+// ══════════════════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  const d = now.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const t = now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('live-time').textContent = d + ' · ' + t;
+}
+
+// ══════════════════════════════════════════════════════
+// MAP DEPARTMENTS
+// ══════════════════════════════════════════════════════
+const departments = [
+  { name: 'Capital', sent: 'neutral', l: 41.2, m: 34.8 },
+  { name: 'Colón', sent: 'positivo', l: 38.7, m: 31.2 },
+  { name: 'Río Cuarto', sent: 'negativo', l: 35.4, m: 37.9 },
+  { name: 'San Justo', sent: 'neutral', l: 39.3, m: 33.6 },
+  { name: 'Punilla', sent: 'positivo', l: 42.1, m: 29.4 },
+  { name: 'Gral. S. Martín', sent: 'neutral', l: 37.8, m: 35.2 },
+  { name: 'Río Primero', sent: 'positivo', l: 40.1, m: 28.9 },
+  { name: 'Río Segundo', sent: 'neutral', l: 38.4, m: 32.7 },
+  { name: 'Calamuchita', sent: 'positivo', l: 43.2, m: 27.1 },
+  { name: 'Tercero Arriba', sent: 'neutral', l: 36.9, m: 34.1 },
+  { name: 'Unión', sent: 'negativo', l: 34.7, m: 38.4 },
+  { name: 'Marcos Juárez', sent: 'negativo', l: 33.2, m: 39.8 },
+  { name: 'Juárez Celman', sent: 'negativo', l: 35.8, m: 37.2 },
+  { name: 'Presidente Roque', sent: 'neutral', l: 37.1, m: 35.8 },
+  { name: 'Gral. Roca', sent: 'negativo', l: 32.4, m: 41.2 },
+  { name: 'Río Cuarto Norte', sent: 'neutral', l: 36.3, m: 36.1 },
+  { name: 'Sobremonte', sent: 'positivo', l: 44.8, m: 24.3 },
+  { name: 'Minas', sent: 'positivo', l: 46.2, m: 22.1 },
+  { name: 'Pocho', sent: 'positivo', l: 45.1, m: 23.4 },
+  { name: 'San Alberto', sent: 'positivo', l: 43.7, m: 25.8 },
+  { name: 'San Javier', sent: 'positivo', l: 41.9, m: 27.6 },
+  { name: 'Cruz del Eje', sent: 'neutral', l: 38.9, m: 31.4 },
+  { name: 'Tulumba', sent: 'positivo', l: 47.3, m: 21.8 },
+  { name: 'Totoral', sent: 'neutral', l: 39.7, m: 30.2 },
+  { name: 'Ischilín', sent: 'neutral', l: 40.2, m: 29.7 },
+  { name: 'Gral. Taboada', sent: 'positivo', l: 42.8, m: 26.4 }
+];
+
+const sentColors = {
+  positivo: '#27AE60',
+  neutral: '#F39C12',
+  negativo: '#E63946'
+};
+
+function buildMap() {
+  const grid = document.getElementById('dept-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  departments.forEach(function(d) {
+    const cell = document.createElement('div');
+    cell.className = 'dept-cell';
+    cell.style.background = sentColors[d.sent] + 'CC';
+    cell.innerHTML = d.name + '<div class="dept-tooltip"><strong>' + d.name + '</strong><br>Sentimiento: ' + d.sent + '<br>Llaryora: ' + d.l + '%<br>Milei: ' + d.m + '%</div>';
+    grid.appendChild(cell);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 3000);
+}
+
+function mockExport(name) {
+  showToast('Generando: ' + name + '...');
+}
+
+// ══════════════════════════════════════════════════════
+// FILTERS
+// ══════════════════════════════════════════════════════
+function applyFilters() {
+  showToast('Filtros aplicados. Actualizando datos...');
+}
+
+// ══════════════════════════════════════════════════════
+// CHARTS
+// ══════════════════════════════════════════════════════
+Chart.defaults.color = '#8A9BB8';
+Chart.defaults.borderColor = '#1E2F4D';
+Chart.defaults.font.family = "'Inter', 'Segoe UI', sans-serif";
+Chart.defaults.font.size = 11;
+
+const months = ['18 May', '21 May', '24 May', '27 May', '30 May', '2 Jun', '5 Jun', '8 Jun', '11 Jun', '14 Jun'];
+
+function makeChart(id, config) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  return new Chart(el, config);
+}
+
+function initCharts() {
+  // S1 — Evolución intención de voto
+  makeChart('chart-evolucion', {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'Llaryora', data: [41.2, 40.8, 40.1, 39.7, 39.2, 38.9, 38.6, 38.2, 38.5, 38.4], borderColor: '#E63946', backgroundColor: 'rgba(230,57,70,0.1)', tension: 0.4, borderWidth: 2.5, pointRadius: 3 },
+        { label: 'Milei', data: [29.3, 30.1, 30.8, 31.4, 32.1, 32.7, 33.2, 33.8, 33.4, 33.7], borderColor: '#9B59B6', backgroundColor: 'rgba(155,89,182,0.1)', tension: 0.4, borderWidth: 2.5, pointRadius: 3 },
+        { label: 'Loredo', data: [18.4, 18.7, 19.1, 19.4, 19.7, 19.9, 20.1, 20.2, 19.9, 19.8], borderColor: '#F39C12', backgroundColor: 'rgba(243,156,18,0.1)', tension: 0.4, borderWidth: 2.5, pointRadius: 3 },
+        { label: 'Schiaretti', data: [11.1, 10.4, 9.9, 9.4, 9.0, 8.8, 8.5, 8.3, 8.2, 8.1], borderColor: '#2980B9', backgroundColor: 'rgba(41,128,185,0.1)', tension: 0.4, borderWidth: 2.5, pointRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 14 } } },
+      scales: {
+        y: { min: 5, max: 50, grid: { color: '#1E2F4D' }, ticks: { callback: v => v + '%' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // S1 — Donut
+  makeChart('chart-donut', {
+    type: 'doughnut',
+    data: {
+      labels: ['Llaryora', 'Milei', 'Loredo', 'Schiaretti', 'Blanco/Nulo'],
+      datasets: [{
+        data: [38.4, 33.7, 19.8, 8.1, 3.7],
+        backgroundColor: ['#E63946', '#9B59B6', '#F39C12', '#2980B9', '#4A5A78'],
+        borderWidth: 2, borderColor: '#132040'
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12 } },
+        tooltip: { callbacks: { label: function(c) { return c.label + ': ' + c.raw + '%'; } } }
+      }
+    }
+  });
+
+  // S1 — Regiones
+  makeChart('chart-regiones', {
+    type: 'bar',
+    data: {
+      labels: ['Capital', 'Centro', 'Norte', 'Sur', 'Oeste'],
+      datasets: [
+        { label: 'Llaryora', data: [41.2, 39.8, 44.6, 35.4, 43.1], backgroundColor: 'rgba(230,57,70,0.8)', borderRadius: 4 },
+        { label: 'Milei', data: [34.8, 33.2, 24.8, 38.9, 27.4], backgroundColor: 'rgba(155,89,182,0.8)', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12 } } },
+      scales: {
+        y: { grid: { color: '#1E2F4D' }, ticks: { callback: v => v + '%' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // S2 — Concentración
+  makeChart('chart-concentracion', {
+    type: 'bar',
+    data: {
+      labels: ['Capital', 'Colón', 'Río Cuarto', 'San Justo', 'Otros'],
+      datasets: [{
+        label: 'Peso % del padrón',
+        data: [28.4, 11.2, 9.8, 7.3, 43.3],
+        backgroundColor: ['#1E88E5', '#42A5F5', '#90CAF9', '#BBDEFB', '#4A5A78'],
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { grid: { color: '#1E2F4D' }, ticks: { callback: v => v + '%' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // S3 — Digital evolución
+  makeChart('chart-digital-evol', {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'Milei', data: [68.9, 69.4, 70.1, 70.8, 71.4, 72.1, 72.8, 73.4, 73.8, 74.2], borderColor: '#9B59B6', tension: 0.4, borderWidth: 2.5, pointRadius: 3, fill: false },
+        { label: 'Llaryora', data: [70.5, 70.2, 69.8, 69.4, 69.1, 68.8, 68.6, 68.4, 68.5, 68.4], borderColor: '#E63946', tension: 0.4, borderWidth: 2.5, pointRadius: 3, fill: false },
+        { label: 'Loredo', data: [49.8, 50.1, 50.4, 50.8, 51.1, 51.4, 51.7, 51.8, 51.7, 51.7], borderColor: '#F39C12', tension: 0.4, borderWidth: 2.5, pointRadius: 3, fill: false },
+        { label: 'Schiaretti', data: [47.5, 47.1, 46.7, 46.3, 45.9, 45.4, 45.0, 44.7, 44.5, 44.3], borderColor: '#2980B9', tension: 0.4, borderWidth: 2.5, pointRadius: 3, fill: false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12 } } },
+      scales: {
+        y: { min: 30, max: 85, grid: { color: '#1E2F4D' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // S3 — Meta Ads
+  makeChart('chart-meta-ads', {
+    type: 'bar',
+    data: {
+      labels: ['Llaryora', 'Milei', 'Loredo', 'Schiaretti'],
+      datasets: [{
+        label: 'Inversión Meta Ads ($)',
+        data: [198200, 142500, 87300, 54800],
+        backgroundColor: ['rgba(230,57,70,0.85)', 'rgba(155,89,182,0.85)', 'rgba(243,156,18,0.85)', 'rgba(41,128,185,0.85)'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { grid: { color: '#1E2F4D' }, ticks: { callback: v => '$' + (v/1000).toFixed(0) + 'k' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // S4 — Radar emocional
+  makeChart('chart-radar', {
+    type: 'radar',
+    data: {
+      labels: ['Esperanza', 'Enojo', 'Miedo', 'Optimismo', 'Resentimiento'],
+      datasets: [
+        { label: 'Llaryora', data: [52, 38, 44, 48, 36], borderColor: '#E63946', backgroundColor: 'rgba(230,57,70,0.1)', pointBackgroundColor: '#E63946', borderWidth: 2 },
+        { label: 'Milei', data: [61, 44, 38, 57, 42], borderColor: '#9B59B6', backgroundColor: 'rgba(155,89,182,0.1)', pointBackgroundColor: '#9B59B6', borderWidth: 2 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12 } } },
+      scales: {
+        r: {
+          min: 0, max: 100,
+          grid: { color: '#1E2F4D' },
+          angleLines: { color: '#1E2F4D' },
+          pointLabels: { color: '#8A9BB8', font: { size: 11 } },
+          ticks: { display: false }
+        }
+      }
+    }
+  });
+
+  // S4 — Emociones en tiempo
+  makeChart('chart-emociones-tiempo', {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'Esperanza', data: [48, 49, 51, 50, 52, 51, 53, 52, 51, 52], borderColor: '#27AE60', backgroundColor: 'rgba(39,174,96,0.08)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 2 },
+        { label: 'Enojo', data: [42, 43, 44, 45, 43, 44, 42, 43, 41, 40], borderColor: '#E63946', backgroundColor: 'rgba(230,57,70,0.08)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 2 },
+        { label: 'Miedo', data: [38, 39, 40, 41, 40, 39, 38, 37, 38, 37], borderColor: '#F39C12', backgroundColor: 'rgba(243,156,18,0.08)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 2 },
+        { label: 'Optimismo', data: [44, 45, 46, 47, 48, 49, 50, 51, 50, 51], borderColor: '#1E88E5', backgroundColor: 'rgba(30,136,229,0.08)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 2 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12 } } },
+      scales: {
+        y: { min: 20, max: 70, grid: { color: '#1E2F4D' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // S4 — Emociones por segmento
+  makeChart('chart-emociones-seg', {
+    type: 'bar',
+    data: {
+      labels: ['18-30', '31-45', '46-60', '60+'],
+      datasets: [
+        { label: 'Esperanza', data: [58, 52, 44, 41], backgroundColor: 'rgba(39,174,96,0.8)', borderRadius: 3 },
+        { label: 'Enojo', data: [46, 41, 38, 33], backgroundColor: 'rgba(230,57,70,0.8)', borderRadius: 3 },
+        { label: 'Optimismo', data: [62, 50, 43, 38], backgroundColor: 'rgba(30,136,229,0.8)', borderRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12 } } },
+      scales: {
+        y: { grid: { color: '#1E2F4D' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // S5 — Distribución
+  const distLabels = [];
+  const distData = [];
+  for (let i = 25; i <= 55; i += 0.5) {
+    distLabels.push(i.toFixed(1));
+    const llaryora = Math.exp(-0.5 * Math.pow((i - 38.4) / 3.2, 2)) * 100;
+    const milei = Math.exp(-0.5 * Math.pow((i - 33.7) / 3.8, 2)) * 80;
+    distData.push({ l: llaryora, m: milei });
+  }
+  makeChart('chart-distribucion', {
+    type: 'line',
+    data: {
+      labels: distLabels,
+      datasets: [
+        { label: 'Llaryora', data: distData.map(d => d.l), borderColor: '#E63946', backgroundColor: 'rgba(230,57,70,0.15)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 0 },
+        { label: 'Milei', data: distData.map(d => d.m), borderColor: '#9B59B6', backgroundColor: 'rgba(155,89,182,0.15)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 0 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12 } } },
+      scales: {
+        y: { display: false },
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 8, callback: v => v + '%' } }
+      }
+    }
+  });
+
+  // S6 — Comparativa
+  makeChart('chart-comparativa', {
+    type: 'radar',
+    data: {
+      labels: ['Intención voto', 'Imagen positiva', 'Poder digital', 'Sentimiento', 'Movilización', 'Inversión digital'],
+      datasets: [
+        { label: 'Llaryora', data: [77, 88, 68, 54, 72, 80], borderColor: '#E63946', backgroundColor: 'rgba(230,57,70,0.1)', pointBackgroundColor: '#E63946', borderWidth: 2 },
+        { label: 'Milei', data: [67, 100, 74, 61, 68, 57], borderColor: '#9B59B6', backgroundColor: 'rgba(155,89,182,0.1)', pointBackgroundColor: '#9B59B6', borderWidth: 2 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12 } } },
+      scales: {
+        r: {
+          min: 0, max: 100,
+          grid: { color: '#1E2F4D' },
+          angleLines: { color: '#1E2F4D' },
+          pointLabels: { color: '#8A9BB8', font: { size: 10 } },
+          ticks: { display: false }
+        }
+      }
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+function initApp() {
+  updateClock();
+  setInterval(updateClock, 60000);
+  buildMap();
+  setTimeout(initCharts, 100);
+}
+</script>
+</body>
+</html>

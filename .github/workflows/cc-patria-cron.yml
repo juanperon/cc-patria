@@ -1,0 +1,75 @@
+name: CC PATRIA - Descarga mensual de datos
+
+on:
+  # Ejecutar el primer día de cada mes a las 00:00 UTC (03:00 ART)
+  schedule:
+    - cron: '0 0 1 * *'
+  
+  # Permitir ejecutar manualmente desde GitHub
+  workflow_dispatch:
+    inputs:
+      force_weekly:
+        description: 'Activar modo semanal (--force flag)?'
+        required: false
+        default: 'false'
+
+jobs:
+  load-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pandas python-dotenv supabase
+
+      - name: Crear archivo .env con credenciales
+        run: |
+          echo "SUPABASE_URL=${{ secrets.SUPABASE_URL }}" > .env
+          echo "SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}" >> .env
+
+      - name: Ejecutar load_dine_data.py
+        run: python load_dine_data.py --todos
+        continue-on-error: true
+
+      - name: Ejecutar load_meta_ads.py
+        run: python load_meta_ads.py --todos
+        continue-on-error: true
+
+      - name: Ejecutar load_google_trends.py
+        run: python load_google_trends.py --todos
+        continue-on-error: true
+
+      - name: Ejecutar load_presupuesto_abierto.py
+        run: python load_presupuesto_abierto.py --todos
+        continue-on-error: true
+
+      - name: Ejecutar load_mapa_inversiones.py
+        run: python load_mapa_inversiones.py --todos
+        continue-on-error: true
+
+      - name: Ejecutar load_publicidad_oficial.py
+        run: python load_publicidad_oficial.py --todos
+        continue-on-error: true
+
+      - name: Ejecutar load_educacion_salud.py
+        run: python load_educacion_salud.py --todos
+        continue-on-error: true
+
+      - name: Ejecutar load_justicia_seguridad.py
+        run: python load_justicia_seguridad.py --todos
+        continue-on-error: true
+
+      - name: Resumen de ejecución
+        if: always()
+        run: echo "✅ Workflow completado. Revisa los logs arriba."

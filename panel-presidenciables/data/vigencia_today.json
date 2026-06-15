@@ -1,0 +1,7 @@
+{
+  "generated_at": null,
+  "seed": true,
+  "nota": "Archivo semilla. Ejecutá updater.php (por URL con tu token o por cron) para generar la primera medición real. El panel muestra un aviso mientras seed sea true.",
+  "fuentes": ["Wikipedia pageviews (es)", "GDELT 2.0 DOC API (medios AR)"],
+  "ranking": []
+}
